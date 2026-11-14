@@ -1,6 +1,12 @@
 # embed-sdk-js
 
-Webtor.io SDK for online torrent streaming your site
+SDK for online torrent streaming on your site through your own [self-hosted Webtor](https://github.com/webtor-io/self-hosted) instance.
+
+> **webtor.io no longer serves embeds (since November 2026).** The SDK works
+> only with a self-hosted Webtor instance: install one and set `baseUrl` to its
+> address (see [Setting up your instance](#setting-up-your-instance)). Players
+> that still point at webtor.io show a "not available" message instead of the
+> video.
 
 ## Features
 
@@ -10,20 +16,25 @@ Webtor.io SDK for online torrent streaming your site
 
 ## Basic usage
 
+In the examples below, replace `https://webtor.example.com` with the address of your own instance.
+
 Generates embed for video player:
 ```html
-<video controls src="magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel"></video>
+<video controls src="magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" data-config='{"baseUrl": "https://webtor.example.com"}'></video>
 <script src="https://cdn.jsdelivr.net/npm/@webtor/embed-sdk-js/dist/index.min.js" charset="utf-8" async></script>
 ```
 
 Generates embed for video player with subtitle tracks, poster, custom title and width:
 ```html
-<video controls src="magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" poster="https://via.placeholder.com/150/0000FF/808080" width="100%" data-title="Sintel">
+<video controls src="magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel" poster="https://via.placeholder.com/150/0000FF/808080" width="100%" data-title="Sintel" data-config='{"baseUrl": "https://webtor.example.com"}'>
     <track srclang="en" label="test" default src="https://raw.githubusercontent.com/andreyvit/subtitle-tools/master/sample.srt">
 </video>
 <script src="https://cdn.jsdelivr.net/npm/@webtor/embed-sdk-js/dist/index.min.js" charset="utf-8" async></script>
 ```
 Video element is replaced by wrapper div in this scenarios.
+
+Pass `baseUrl` through `data-config`. A `data-baseUrl` attribute does not work:
+HTML lowercases attribute names, so the SDK would receive `baseurl`.
 
 ## Video element attributes (streaming)
 
@@ -49,6 +60,7 @@ Generates embed for video player:
         window.webtor = window.webtor || [];
         window.webtor.push({
             id: 'player',
+            baseUrl: 'https://webtor.example.com',
             magnet: 'magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel&tr=udp%3A%2F%2Fexplodie.org%3A6969&tr=udp%3A%2F%2Ftracker.coppersurfer.tk%3A6969&tr=udp%3A%2F%2Ftracker.empire-js.us%3A1337&tr=udp%3A%2F%2Ftracker.leechers-paradise.org%3A6969&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337&tr=wss%3A%2F%2Ftracker.btorrent.xyz&tr=wss%3A%2F%2Ftracker.fastcast.nz&tr=wss%3A%2F%2Ftracker.openwebtorrent.com&ws=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2F',
             poster: 'https://via.placeholder.com/150/0000FF/808080',
             subtitles: [
@@ -64,7 +76,7 @@ Generates embed for video player:
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@webtor/embed-sdk-js/dist/index.min.js" charset="utf-8" async></script>
 ```
-[Here is live examples](https://webtor.io/embed/example)
+More examples are in [example/streaming](example/streaming); set `baseUrl` in them to your instance before opening them.
 
 ## Embed configuration
 
@@ -88,7 +100,7 @@ lang       | Override ui language (optional)
 userLang   | Override user language (optional)
 controls   | Enables all features (true/false, default: true)
 features   | Enables or disables specific player features (optional)
-baseUrl    | Url of Webtor instance (By default: https://webtor.io)
+baseUrl    | Url of your self-hosted Webtor instance (required in practice: the default, https://webtor.io, no longer serves embeds)
 
 ## Subtitle configuration
 
@@ -115,7 +127,16 @@ chromecast    | Enables chromecast support
 embed         | Enables embed button
 opensubtitles | Enables OpenSubtitles support
 
-## Using with your own self-hosted Webtor instance
+## Setting up your instance
 
-After installing Webtor instance according to the [instruction](https://github.com/webtor-io/self-hosted/) just switch `baseUrl` configuration attribute to your own. 
+1. Install Webtor following the [self-hosted instructions](https://github.com/webtor-io/self-hosted/).
+2. Serve it over https (`DOMAIN=https://…`). Browsers keep no session in a
+   frame on another site over plain http, so the player there cannot start.
+   `localhost` and `127.0.0.1` count as different sites.
+3. Add the domain of the site that embeds the player to the embed domain list
+   on your instance's profile page, or set `EMBED_ONLY_AUTHORIZED=false` to let
+   any site embed it.
+4. Set `baseUrl` to your instance's address, as in the examples above.
+
+Details are in the self-hosted README.
 
